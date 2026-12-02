@@ -36,8 +36,11 @@ It provides both a **web-based forensic workstation UI** served over HTTP (`serv
 
 ```text
 Digital-Ghost/
+├── api/
+│   └── index.py            # Vercel Python serverless entrypoint
 ├── main.py                 # Core forensic scanning engine & CLI tool
-├── server.py               # HTTP server exposing UI & POST /api/scan
+├── server.py               # Local HTTP server exposing UI & POST /api/scan
+├── vercel.json             # Vercel serverless routing & bundle config
 ├── requirements.txt        # Python dependencies
 ├── templates/
 │   └── index.html          # Forensic workstation HTML shell & views
@@ -103,6 +106,28 @@ http://127.0.0.1:5000
 python main.py
 ```
 Enter the path to a supported `.pdf`, `.png`, `.jpg`, `.jpeg`, `.bmp`, `.webp`, or `.tiff` file when prompted.
+
+---
+
+## Deploying on Vercel
+
+DIGITAL GHOST is configured for Vercel Python Serverless Functions via [api/index.py](api/index.py) and [vercel.json](vercel.json).
+
+### Option A: Import from GitHub
+1. Visit **[vercel.com/new](https://vercel.com/new)** and sign in with your GitHub account.
+2. Import **`MD-FARHAN06/Digital-Ghost`**.
+3. Keep the default settings (Vercel detects `vercel.json` and `requirements.txt` automatically) and click **Deploy**.
+
+### Option B: Deploy via Vercel CLI
+```bash
+npm i -g vercel
+vercel --prod
+```
+
+### Vercel Runtime Notes
+- **Request size limit**: Vercel Serverless Functions enforce a **4.5 MB** request body limit; keep uploaded PDF/image payloads under 4.5 MB when hosted on Vercel.
+- **Temporary storage**: `api/index.py` writes uploaded payloads to the OS `/tmp` directory and removes them immediately after analysis.
+- **OCR availability**: The `tesseract` binary is not pre-installed in Vercel's default Python runtime; image scans still complete all metadata, structure, JPEG marker, and steganography checks, while OCR reports `OCR analysis failed.` gracefully.
 
 ---
 
