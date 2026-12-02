@@ -1,0 +1,12 @@
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+uploads/
+.git/
+.gitignore
+CHEM-MQP.pdf
+sample photo.jpeg
+server.py
+README.md

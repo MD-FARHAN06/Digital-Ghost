@@ -9,6 +9,9 @@ __pycache__/
 # Runtime upload directory
 uploads/
 
+# Vercel local link metadata
+.vercel/
+
 # Local sample test artifacts
 CHEM-MQP.pdf
 sample photo.jpeg
@@ -19,3 +22,5 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+
+.vercel
