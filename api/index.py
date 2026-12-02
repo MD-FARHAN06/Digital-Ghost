@@ -4,6 +4,7 @@ import shutil
 import sys
 import tempfile
 from http.server import BaseHTTPRequestHandler
+from urllib.parse import parse_qs, urlparse
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if BASE_DIR not in sys.path:
@@ -13,9 +14,27 @@ from main import run_analysis_dict
 
 
 class handler(BaseHTTPRequestHandler):
+    def _resolve_route(self):
+        parsed = urlparse(self.path)
+        qs = parse_qs(parsed.query)
+        if "__route" in qs and qs["__route"]:
+            route = qs["__route"][0]
+            return route if route.startswith("/") else "/" + route
+        return parsed.path
+
+    def do_HEAD(self):
+        clean_path = self._resolve_route()
+        if clean_path in ("/", "/index.html", "/api/index"):
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+        else:
+            self.send_response(204)
+            self.end_headers()
+
     def do_GET(self):
-        clean_path = self.path.split("?")[0]
-        if clean_path in ("/", "/index.html"):
+        clean_path = self._resolve_route()
+        if clean_path in ("/", "/index.html", "/api/index"):
             self.serve_file("templates/index.html", "text/html; charset=utf-8")
         elif clean_path == "/favicon.ico":
             self.send_response(204)
@@ -58,8 +77,8 @@ class handler(BaseHTTPRequestHandler):
             self.send_error(500, f"Error reading file: {str(e)}")
 
     def do_POST(self):
-        clean_path = self.path.split("?")[0]
-        if clean_path != "/api/scan":
+        clean_path = self._resolve_route()
+        if clean_path not in ("/api/scan", "/api/index"):
             self.send_error(404, "API endpoint not found")
             return
 
